@@ -16,6 +16,9 @@ updates:
     groups:
       compatible:
         update-types: [minor, patch]
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
   - package-ecosystem: terraform
     directory: /terraform
     schedule:
