@@ -13,7 +13,7 @@
     "@azure/keyvault-secrets": "4.12.0",
     "@azure/storage-queue": "12.32.0",
     "@azure/eventgrid": "5.12.0",
-    "mongodb": "7.8.0"
+    "mongodb": "7.9.0"
   },
   "license": "PolyForm-Noncommercial-1.0.0"
 }
