@@ -1,12 +1,12 @@
 {
   "version": "1.0.0",
-  "provider_version": "5.12.0",
+  "provider_version": "5.16.0",
   "terraform_required": ">= 1.9.0, < 2.0.0",
   "sources": {
     "VERSION": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03",
-    "terraform/common.tf": "9b861aba8509796c7100474ecd1be1779b7b4d86ab9e45d441170d328b11d007",
+    "terraform/common.tf": "fa11466d357daefcc92c0c2d073c0b6f5415e092820191c46dca6304a0d31292",
     "docs/INVENTARIO_TERRAFORM.json": "0286b16d3c3a81130f6f4b5938daf908d7eb8db4d1c280eb6526fa610a05dc31",
-    "docs/VERSIONES.json": "901a7845a6b959a6bddb6057815c133fd2b78075503d83ef5113e00862125c22",
+    "docs/VERSIONES.json": "077d3c55db43bbd8749fcbfee52a192f4f3587996480f26619f4f160cf3d0ea4",
     "environments/common.tfvars": "a15770f6b274013a0a49eb16bc9531b5482863c41c7ba7a2cfe10cac461f55b3",
     "environments/dev.tfvars": "208a52661953059fae7ccc6dba2cfe7adbc05fd1a331b61a42deb4beee6d21dd",
     "environments/prod.tfvars": "83bfc87c676493195bb1414b36926dc53e7ed717366e4768427d0c446a97fd3e",

@@ -7,7 +7,7 @@ El archivo raíz `VERSION` es la fuente de la versión publicada por la web. El 
 | Componente | Versión de esta entrega |
 |---|---|
 | Terraform recomendado y CI | 1.17.1 |
-| AzureRM | 5.12.0, fijado y con lock de Darwin ARM64 y Linux AMD64 |
+| AzureRM | 5.16.0, fijado y con lock de Darwin ARM64 y Linux AMD64 |
 | AzureAD | 3.10.0, fijado y con lock de ambas plataformas |
 | Node.js | 24.22.2; Functions usa runtime 24, compatible con Flex |
 | Azure CLI | 2.91.0 |
