@@ -8,12 +8,12 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@azure/functions": "4.17.0",
+    "@azure/functions": "4.17.1",
     "@azure/identity": "4.14.1",
     "@azure/keyvault-secrets": "4.12.0",
     "@azure/storage-queue": "12.32.0",
     "@azure/eventgrid": "5.12.0",
-    "mongodb": "7.9.0"
+    "mongodb": "7.10.0"
   },
   "license": "PolyForm-Noncommercial-1.0.0"
 }
