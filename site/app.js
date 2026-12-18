@@ -1,6 +1,6 @@
 import {createDiagramViewer} from './diagram-viewer.js';
 import {getStarSnapshot,readStarSnapshot,formatStarCount} from './github.js';
-import {architectureViews} from './content/architecture-explorer.js';
+import {createExplorer} from './content/architecture-explorer.js';
 import {deploymentCommands,deploymentDetails} from './content/deployment-model.mjs';
 import {resourceInventory} from './content/resources.js';
 import {categories,capabilities,selectCapabilities} from './content/capabilities.js';
@@ -9,24 +9,27 @@ const $=id=>document.getElementById(id);
 createDiagramViewer({frame:$('architecture-document'),select:$('diagram-select'),link:$('full-diagram'),loading:$('diagram-loading'),error:$('diagram-error'),retry:$('diagram-retry')});
 const spanish=Object.fromEntries([...document.querySelectorAll('[data-i18n]')].map(el=>[el.dataset.i18n,el.innerHTML]));
 const english={
-'brand.tagline':'MODULAR PLATFORM FOR AZURE',
-'stage.edge':'Publish through WAF','stage.edgeText':'Azure hostname and renewable certificate; optional custom domains.','close.edge':'WAF, domains and certificates ↗','close.secrets':'Secrets and rotation ↗','close.versions':'Versions and migration ↗','close.acceptance':'Production criteria ↗','close.modules':'Modules and private agent ↗','nav.platform':'Platform','nav.example':'Example','nav.configure':'Deploy','nav.guide':'Product guide ↗',
-'hero.eyebrow':"GOLIAT NEXUS / AZURE APPLICATION PLATFORM",'hero.title':"Your application.<br><em>Its foundation on Azure.</em>",'hero.description':"A modular platform connecting networks, applications and data. Share hub services and deploy Dev and Prod with their own applications, identities and data.",'hero.start':"Explore the solution <span aria-hidden=\"true\">→</span>","hero.note":"Includes Alba: a request application with a Next.js frontend, Node.js APIs and event processing. A reference you can adapt to your project.",
-'map.hub':'One hub. Shared resources.','map.once':'×1','map.dev':'Experiment and evolve.','map.prod':'Your own environment.','map.devFoot':'APIs: 0–3 replicas','map.prodFoot':'APIs: 2–5 replicas','map.caption':'Separate data and identities. Shared platform.',
+'nav.skip':'Skip to content',
+'section.resources':'Resources and documentation',
+'stage.edge':'Publish through WAF','stage.edgeText':'Azure hostname and renewable certificate; optional custom domains.','close.edge':'WAF, domains and certificates ↗','close.secrets':'Secrets and rotation ↗','close.versions':'Versions and migration ↗','close.acceptance':'Production criteria ↗','close.modules':'Modules and private agent ↗','nav.platform':'Architecture','nav.example':'Example','nav.configure':'Deploy',
+ 'hero.eyebrow':'Infrastructure as code',
+ 'hero.title':'Terraform for<br><em>Azure.</em>',
+ 'hero.description':'Deploy your website, APIs and functions on Azure. Share a network hub while keeping applications, data and identities separate in Dev and Prod.',
+ 'hero.start':'Configure Nexus',
+ 'hero.diagram':'Explore the diagram',
 'facts.hub':'shared hub','facts.env':'separate environments',"facts.states":"Terraform states including edge",'facts.flags':'documented capabilities',
-'platform.title':"One shared platform.<br>Two spaces to build.","platform.description":"The hub brings together services Dev and Prod need in common. Each environment keeps its own applications and data. Avoid duplicating fixed infrastructure and configure capacity separately.",'platform.shared':'CREATED ONCE',"platform.sharedText":"WAF to publish websites and APIs, Firewall for egress, ACR for images, plus DNS, logs and Terraform state services.",'platform.own':'PER ENVIRONMENT',"platform.ownText":"Separate portals, APIs, Functions, Cosmos and secrets. Two spokes with no direct peering, private access and identity permissions.",'platform.cost':'COST IN CONTEXT','platform.costTitle':'Less duplication.',"platform.costText":"Shared services still incur costs when Dev scales to zero. Budgets send alerts; adjust capacity and retention in your tfvars.",
-'diagram.hint':'Open the full view to zoom, move around and inspect each component.','diagram.swaLabel':'FOUR STATIC WEBSITES','diagram.swaTitle':'Two example portals per environment.','diagram.swaText':'The reference creates tenant and admin as independent Azure Static Web Apps in Dev and Prod. These example interfaces can be replaced or adapted to your project. Standard tier, West Europe. HTTPS origins accept the WAF IP only; the portal map can grow.','diagram.agentLabel':'OPTIONAL PRIVATE COMPUTE','diagram.agentTitle':'Your GitHub Actions runner.','diagram.agentText':'An Ubuntu VM in the hub, with NIC, OS disk and system identity. No public IP or inbound GitHub connection. Configure its repository and grant only the permissions required by your workflows.','diagram.guide':'Read the resource and region guide ↗','diagram.select':'Explore the architecture','diagram.open':'Open diagram','diagram.newTab':' (opens in a new tab)','diagram.error':'The diagram could not be loaded. Use the link to open it directly.',
-'example.title':"From a request<br>to an activity.",'example.description':"Alba connects two portals, private APIs and a Function. Choose a scenario and watch the request being saved, the event being published and the activity appearing.",'example.simulation':'Local simulation · No deployment or Azure connection','example.portal':'Your workspace','example.views':'Illustrative views. Integrate authentication and authorization before using real data.','example.demoTitle':'From the form to the activity.','example.ready':'Ready to submit','example.send':'Create request','example.activity':'Activity','example.waiting':'Your activity will appear here.','example.outbox':'The outbox supports delivery retries, and the consumer avoids duplicate activities.',"example.private":"Browser \u2192 shared WAF \u2192 web or private gateway \u2192 API. Cosmos, queues and Functions communicate privately; these internal events do not traverse the WAF. The hub also shares Firewall, ACR, DNS and logs.",
-'components.title':"The pieces your<br>application needs.",'components.description':"Explore the platform components. Understand their purpose, options and Terraform modules before enabling what you need.",
+'platform.title':"One shared network.<br>Two independent environments.","platform.description":"Connect Dev and Prod to the Azure hub without peering their networks to each other. Set capacity independently in the Terraform files for each environment.",'platform.shared':'CREATED ONCE',"platform.sharedText":"WAF to publish websites and APIs, Firewall for egress, ACR for images, plus DNS, logs and Terraform state services.",'platform.own':'PER ENVIRONMENT',"platform.ownText":"Separate portals, APIs, Functions, Cosmos and secrets. Two spokes with no direct peering, private access and identity permissions.",'platform.cost':'COST IN CONTEXT','platform.costTitle':'Less duplication.',"platform.costText":"Shared services still incur costs when Dev scales to zero. Budgets send alerts; adjust capacity and retention in your tfvars.",
+'diagram.hint':'Open the full view to zoom, move around and inspect each component.','diagram.swaLabel':'FOUR STATIC WEBSITES','diagram.swaTitle':'Two example portals per environment.','diagram.swaText':'The reference creates tenant and admin as independent Azure Static Web Apps in Dev and Prod. These example interfaces can be replaced or adapted to your project. Standard tier, West Europe. HTTPS origins accept the WAF IP only; the portal map can grow.','diagram.agentLabel':'OPTIONAL PRIVATE COMPUTE','diagram.agentTitle':'Your GitHub Actions runner.','diagram.agentText':'An Ubuntu VM in the hub, with NIC, OS disk and system identity. No public IP or inbound GitHub connection. Configure its repository and grant only the permissions required by your workflows.','diagram.guide':'Read the resource and region guide ↗','diagram.select':'Explore the architecture','diagram.open':'Open diagram','diagram.newTab':' (opens in a new tab)',
+'example.title':"From a request<br>to an activity.",'example.description':"Alba connects two portals, private APIs and a Function. Choose a scenario and watch the request being saved, the event being published and the activity appearing.",'example.simulation':'Local simulation · No deployment or Azure connection','example.demoTitle':'From the form to the activity.','example.activity':'Activity',"example.private":"Browser \u2192 shared WAF \u2192 web or private gateway \u2192 API. Cosmos, queues and Functions communicate privately; these internal events do not traverse the WAF. The hub also shares Firewall, ACR, DNS and logs.",
 'secrets.title':"Secrets have a home: Key Vault.",'secrets.text':"APIs and Functions access secrets with their own identity and specific permissions. Cosmos connections never reach the frontend. Synchronization happens outside tfvars; Terraform state needs protection too.",'secrets.guide':'How it works ↗',
 'config.title':"Three files.<br>Your own configuration.",'config.description':"Define the shared platform in common.tfvars and each environment’s capacity in dev.tfvars and prod.tfvars. Commented examples help you read, adapt and deploy them.",'config.preset':'Installation','config.source':'View tfvars on GitHub ↗','config.backup':'Periodic backup','config.replicas':'Replicas per API','config.zone':'Container Apps zones','config.requirements':'Terraform ≥1.9, Python, Azure CLI and a subscription session. Applications require a private executor, Node.js ≥24, npm, Linux Docker/Buildx and SWA CLI 2.1.0. Use an existing executor or the optional private VM; configure your own agent repository.','config.copy':'Copy','config.comments':'How the tfvars explain each setting','config.variables':'Read the complete variable guide →',
 'inventory.title':"From the map to the code.",'inventory.description':"Explore the modules, inspect reference resources and follow the operations guides. The inventory comes from mock-provider plans, not a bill or a live Azure query.",'inventory.objects':'objects in the full reference configuration','inventory.expand':'View resource types and layers','inventory.stage':'Layer','inventory.resource':'Terraform resource','inventory.quantity':'Count',
-'close.title':"Your project is the next step.",'close.text':'Before production: test two Requester users, apply MFA/Conditional Access, rehearse restores, rotation and poison queue recovery, and measure load and costs. Prod Container Apps is zonal; Cosmos remains single-region.','close.manual':'How the product works ↗','close.operations':'Operations and acceptance ↗','footer':'One shared hub. Two environments. A foundation you can understand.','footer.licence':'Noncommercial use'};
+'close.title':"Your project is the next step.",'close.text':'Before production: test two Requester users, apply MFA/Conditional Access, rehearse restores, rotation and poison queue recovery, and measure load and costs. Prod Container Apps is zonal; Cosmos remains single-region.','footer':'One shared hub. Two environments. A foundation you can understand.','footer.licence':'Noncommercial use'};
 Object.assign(english,{
  "story.frontend":"Static Next.js behind the shared WAF. Entra PKCE sign-in and HTTPS API access, without VPN. It never receives Cosmos secrets.",
  "story.backend":"The WAF routes to private Nginx, which calls the Node.js APIs. Each API verifies the token, role and owner before using Cosmos and publishing an event.",
  'story.functions':'Listens to Storage Queue and records one activity per request, even after repeated deliveries. A timer recovers pending outbox messages.',
- 'story.choose':'CHOOSE A USE CASE','story.access':'Request access','story.maintenance':'Maintenance','story.support':'Get support',
+ 'story.access':'Request access','story.maintenance':'Maintenance','story.support':'Get support',
  'story.scope':'All three use cases register and process requests. Granting access, resolving tickets or executing tasks requires your own business logic.',
  'story.portal':'REQUEST PORTAL','story.play':'Play the full journey','story.next':'Advance one step','story.reset':'Reset',
  'story.failure':'Simulate a failure when publishing to the queue','story.recover':'Recover with the timer Function',
@@ -37,12 +40,9 @@ Object.assign(english,{
  'story.guide':'Read the full example →',
 });
 Object.assign(english,{
- 'nav.capabilities':'Capabilities','hero.title':"Your application.<br><em>Its foundation on Azure.</em>",
- 'hero.description':"A modular platform connecting networks, applications and data. Share hub services and deploy Dev and Prod with their own applications, identities and data.",
- 'hero.tag.shared':"Shared hub",'hero.tag.private':"Private data",
- 'route.architecture':'The architecture','route.capabilities':'The capabilities','route.example':'A real application','route.configure':'Your deployment',
- 'section.architecture':'01 / SHARED ARCHITECTURE','section.capabilities':'02 / EXPLORE THE PRODUCT','section.example':'03 / AN APPLICATION TO UNDERSTAND IT','section.configure':'04 / FROM EXAMPLE TO YOUR AZURE','section.resources':'05 / RESOURCES AND DOCUMENTATION',
- 'components.title':"The pieces your<br>application needs.",'components.description':"Explore the platform components. Understand their purpose, options and Terraform modules before enabling what you need.",
+ 'nav.capabilities':'Modules',
+ 'section.architecture':'Network and services','section.capabilities':'Capability catalogue','section.example':'Sample application · Alba','section.configure':'Deploy to Azure',
+ 'components.title':"Terraform modules.",'components.description':"Explore the platform components. Understand their purpose, options and Terraform modules before enabling what you need.",
  'catalogue.modules':'Explore the Terraform modules ↗','catalogue.search':'Find a capability','catalogue.hint':'Options are defined in each environment’s tfvars.','catalogue.empty':'No matches. Try another term or select the whole product.',
  'compare.label':'ONE FOUNDATION. DIFFERENT CAPACITY.','compare.title':'Dev for iteration.<br>Prod with baseline capacity.','compare.note':'Configurable reference settings, not load-tested sizing. Each environment retains its own data and identities.','compare.caption':'Reference configuration for Dev and Prod','compare.resource':'Configuration','compare.retention':'Cosmos backup retention',
  'security.eyebrow':'SECURITY AT EVERY HOP','security.title':'Private networks.<br>Identity on every request.','security.description':'Zero Trust controls for networking, identity and data access. Being connected to the hub does not grant access to an API or another environment.','security.guide':'Read the security model ↗',
@@ -50,9 +50,8 @@ Object.assign(english,{
  'stage.state':'Prepare the state','stage.stateText':'Backend and bootstrap. Close access from a private executor.','stage.shared':'Build the foundation','stage.sharedText':'Shared hub, data, identities and environment services.','stage.dev':'Deploy and verify','stage.devText':'Publish images, Functions and portals; check the flow.','stage.prod':'Apply your capacity','stage.prodText':'The same code, with separate configuration and data for Prod.',
  'guides.eyebrow':'KEEP GOING WITH CONTEXT','guides.title':'From the first deployment to operations.','guides.product':'Understand the product ↗','guides.productText':'Architecture, components and the complete Alba flow.','guides.operations':'Operate and recover ↗','guides.operationsText':'Acceptance, backups, retries and event recovery.','guides.security':'Review security ↗','guides.securityText':'Identity, permissions, private networks and traffic paths.','guides.production':'Prepare for production ↗','guides.productionText':'Acceptance criteria, limits and tests for your installation.',
 });
-
 Object.assign(english,{
- 'hero.github':"View on GitHub",'hero.try':"Try the Alba journey",
+ 'hero.github':'View on GitHub','hero.try':'Try Alba',
  'scenario.accessTag':'01 / ACCESS','scenario.maintenanceTag':'02 / MAINTENANCE','scenario.supportTag':'03 / SUPPORT',
  'scenario.accessText':'Register a request to join a team workspace.','scenario.maintenanceText':'Register a check for the meeting room equipment.','scenario.supportText':'Register an access issue with the team portal.','scenario.select':'Explore this scenario ↗',
  'scenario.portals':'TWO EXAMPLE PORTALS','scenario.tenant':'User portal','scenario.admin':'Operations portal','scenario.local':'Simulation in your browser',
@@ -61,28 +60,19 @@ Object.assign(english,{
 });
 Object.assign(english,{
  'diagram.loading':'Preparing the diagram…','diagram.retry':'Retry','diagram.error':'The diagram could not be loaded. Retry or use “Open diagram”. For a local source checkout, build the website with make site first.',
- "topology.label": "Explore the solution",
- "topology.kicker": "INTERACTIVE ARCHITECTURE",
- "topology.hint": "Choose a view and follow how the pieces connect.",
+ "topology.label": "Interactive architecture",
  "related.eyebrow": "MORE GOLIAT PROJECTS",
- "related.title": "Cloud inventory and deployments.",
- "related.inventory": "Explore resource inventory, tags and costs across Azure subscriptions.",
- "related.forge": "Deploy applications on AWS with Terraform and shared services for Dev and Prod.",
- "related.harbor": "Deploy your website, API and workers on DigitalOcean with Terraform and App Platform.",
+ "related.title": "More tools for the cloud.",
+ "related.inventory": "Azure inventory and costs",
+ "related.forge": "Modular architecture on AWS",
+ "related.harbor": "Terraform for DigitalOcean",
  "topology.shared": "Platform",
  "topology.entry": "Web entry",
  "topology.events": "Events",
- "topology.users": "Users",
  "topology.hub": "Shared hub",
- "topology.own": "Own data",
- "topology.apps": "Portals and APIs",
- "topology.async": "Asynchronous processing",
- "topology.private": "Private access",
- "topology.reference": "Conceptual view · No Azure connection",
- "topology.detail": "View architecture ↗",
+ "topology.detail": "View diagram",
  "compare.expand": "Compare Dev and Prod capacity",
  "compare.expandNote": "Replicas · Cosmos · Zones",
- "stack.label": "Infrastructure and application.<br>In one project.",
 });
 const iconSprite=new URL('./assets/icons.svg',import.meta.url).href;
 let capabilityCategory='all',expandedCapabilities=false;
@@ -126,17 +116,7 @@ function renderComparison(){
  }
 }
 let language='es',profile='dev',preset='product',generation=0;
-let topologyView='shared',githubStars=null,githubStarsCheckedAt=null;
-
-function renderTopology(){
- const copy=architectureViews[topologyView][language];
- $('topology').dataset.view=topologyView;
- $('topology').setAttribute('aria-label',language==='es'?'Explorador de la solución':'Solution explorer');
- document.querySelector('.topology-controls').setAttribute('aria-label',language==='es'?'Vista de arquitectura':'Architecture view');
- document.querySelectorAll('[data-topology]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.topology===topologyView));
- for(const key of ['kicker','title','description'])$('topology-'+key).textContent=copy[key];
- $('topology-trace').replaceChildren(...copy.trace.flatMap((label,index)=>{const chip=node('span','',label);chip.style.setProperty('--step',index);if(!index)return [chip];const arrow=node('i','','→');arrow.setAttribute('aria-hidden','true');return [arrow,chip];}));
-}
+let githubStars=null,githubStarsCheckedAt=null;
 function renderGitHubStars(){
  document.querySelectorAll('[data-github-stars]').forEach(badge=>{
   badge.hidden=githubStars===null;
@@ -150,37 +130,24 @@ function renderGitHubStars(){
   if(badge.closest('.header-github'))badge.closest('a').setAttribute('aria-label','GitHub · '+count+(language==='es'?' estrellas':' stars'));
  });
 }
-const topologyMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let traceTimer,tracePauseTimer,topologyVisible=false;
-function stopTopologyTrace(){
- clearTimeout(traceTimer);clearTimeout(tracePauseTimer);
- $('topology').classList.remove('is-tracing');
+// Keep the section indicator in sync with anchor navigation and manual scrolling.
+const navLinks = [...document.querySelectorAll('.header nav a')];
+const sections = navLinks.map(link => document.querySelector(link.hash));
+let currentSection = 0;
+function markSection() {
+ const index = Math.max(0, sections.findLastIndex(section => section.getBoundingClientRect().top <= 150));
+ if (index === currentSection) return;
+ navLinks[currentSection].removeAttribute('aria-current');
+ navLinks[index].setAttribute('aria-current', 'location');
+ currentSection = index;
 }
-function startTopologyTrace(){
- stopTopologyTrace();
- if(!topologyVisible||document.hidden||topologyMotion.matches)return;
- const map=$('topology');void map.offsetWidth;map.classList.add('is-tracing');
- traceTimer=setTimeout(()=>{
-  map.classList.remove('is-tracing');
-  tracePauseTimer=setTimeout(startTopologyTrace,2500);
- },3000);
-}
-for(const button of document.querySelectorAll('[data-topology]'))button.addEventListener('click',()=>{topologyView=button.dataset.topology;renderTopology();startTopologyTrace();});
-const topologyObserver=new IntersectionObserver(entries=>{
- for(const entry of entries){
-  const visible=entry.isIntersecting&&entry.intersectionRatio>=.15;
-  if(visible!==topologyVisible){topologyVisible=visible;startTopologyTrace();}
- }
-},{threshold:[0,.15]});
-document.addEventListener('visibilitychange',startTopologyTrace);
-topologyMotion.addEventListener('change',startTopologyTrace);
-window.addEventListener('pagehide',stopTopologyTrace);
-window.addEventListener('pageshow',startTopologyTrace);
-
-
+window.addEventListener('scroll', markSection, {passive:true});
+window.addEventListener('resize', markSection);
+markSection();
 try{language=localStorage.getItem('lz-language')==='en'?'en':'es';}catch{}
 const catalogue=await fetch(new URL('./content/configuration.json',import.meta.url),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Configuration unavailable');return r.json();});
 const diagramViews=await fetch(new URL('./content/diagrams.json',import.meta.url),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Diagrams unavailable');return r.json();});
+const renderTopology = createExplorer(catalogue);
 function updateDiagramText(){
  const select=$('diagram-select'),selected=select.value;
  select.replaceChildren(...diagramViews.map(view=>new Option(view.title[language],view.id)));
@@ -213,12 +180,12 @@ function setLanguage(next){
  $('preset').options[0].text=language==='es'?'Producto':'Product';$('preset').options[1].text=language==='es'?'Demo de evaluación':'Evaluation demo';
  updateDiagramText();
  $('capability-filters').setAttribute('aria-label',language==='es'?'Filtrar capacidades':'Filter capabilities');
- document.querySelector('.page-route').setAttribute('aria-label',language==='es'?'Explorar el producto':'Explore the product');
+ document.querySelector('.header nav').setAttribute('aria-label',language==='es'?'Principal':'Main');
  document.querySelector('.language').setAttribute('aria-label',language==='es'?'Idioma':'Language');
  $('inventory-stage').setAttribute('aria-label',language==='es'?'Capa':'Layer');
  $('inventory-stage').options[0].text=language==='es'?'Todas las capas':'All layers';
  document.querySelector('.scenario-picker').setAttribute('aria-label',language==='es'?'Casos de ejemplo':'Example scenarios');
- renderFilters();renderCapabilities();renderComparison();renderTopology();renderGitHubStars();
+ renderFilters();renderCapabilities();renderComparison();renderTopology(language);renderGitHubStars();
  try{localStorage.setItem('lz-language',language);}catch{} updateProfile();renderStory();
 }
 for(const button of document.querySelectorAll('[data-language]'))button.addEventListener('click',()=>setLanguage(button.dataset.language));
@@ -299,7 +266,6 @@ for(const button of document.querySelectorAll('[data-example]'))button.addEventL
 $('product-version').textContent='NEXUS · v'+catalogue.version;
 $('feature-count').textContent=capabilities.length;
 setLanguage(language);
-topologyObserver.observe($('topology'));
 
 let publicMetadataStorage=null;
 try{publicMetadataStorage=sessionStorage;}catch{}
