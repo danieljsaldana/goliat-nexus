@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="800" viewBox="0 0 1040 800" fill="none">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="#4297c4" fill-opacity=".29"/>
+    </pattern>
+    <g id="link" stroke="#77badf" stroke-width="1.2">
+      <path d="M0 0v262q0 12 9 21l120 120q9 9 9 21v300"/>
+      <path d="M15 0v255q0 12 9 21l120 120q9 9 9 21v300"/>
+      <circle cy="125" r="5" fill="#f2faff" stroke-width="2"/>
+      <circle cx="95" cy="369" r="5" fill="#f2faff" stroke-width="2"/>
+      <circle cx="153" cy="480" r="3" fill="#77badf"/>
+    </g>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+  <g transform="translate(602 405)" opacity=".63">
+    <g stroke="#8ac4e8">
+      <circle r="380"/><circle r="420" stroke-dasharray="4 7"/><circle r="460"/>
+    </g>
+    <use href="#link" transform="rotate(-25)"/>
+    <use href="#link" transform="rotate(26)"/>
+    <use href="#link" transform="rotate(58)"/>
+    <use href="#link" transform="rotate(96)"/>
+    <use href="#link" transform="rotate(144)"/>
+    <use href="#link" transform="rotate(202)"/>
+    <use href="#link" transform="rotate(247)"/>
+    <use href="#link" transform="rotate(284)"/>
+    <use href="#link" transform="rotate(323)"/>
+  </g>
+</svg>
