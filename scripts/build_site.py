@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from site_metadata import project_profile, update_document
+from site_metadata import brand_subpage, project_profile, update_document
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
@@ -129,7 +129,8 @@ def main():
             digest = hashlib.sha256((DIST / name).read_bytes()).hexdigest()[:12]
             text = text.replace(f"'./{name}'", f"'./{name}?v={digest}'")
         (DIST / script).write_text(text)
-    index = update_document((DIST / "index.html").read_text(), project_profile())
+    profile = project_profile()
+    index = update_document((DIST / "index.html").read_text(), profile)
     for name in ("styles.css", "app.js"):
         digest = hashlib.sha256((DIST / name).read_bytes()).hexdigest()[:12]
         index = index.replace(f'="{name}"', f'="{name}?v={digest}"')
@@ -142,6 +143,9 @@ def main():
     # Old bookmarks resolve to the compact architecture; no resource diagram is shipped.
     (DIST / "diagrams/resources.html").write_text('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=overview.html"><title>Arquitectura de Goliat Nexus</title></head><body><p><a href="overview.html">Ver la arquitectura hub &amp; spokes</a></p></body></html>')
     render_documentation(DIST / "docs")
+    for folder in ("diagrams", "docs"):
+        for page in (DIST / folder).glob("*.html"):
+            page.write_text(brand_subpage(page.read_text(), profile))
     public_files = PUBLIC_TFVARS | {"examples/shared.json", "examples/README.md", "examples/demo/README.md", "environments/README.md", "examples/README.es.md", "examples/demo/README.es.md", "environments/README.es.md"}
     for relative in sorted(public_files):
         target = DIST / relative

@@ -1,16 +1,31 @@
-// Render the checked-in vector artwork; no network or cloud credentials are used.
-import {readFile,writeFile} from 'node:fs/promises';
-import {fileURLToPath} from 'node:url';
-import {Resvg} from '@resvg/resvg-js';
-const root=fileURLToPath(new URL('../',import.meta.url));
-for(const name of ['social-card','github-preview']){
- const svg=await readFile(root+`site/assets/${name}.svg`,'utf8');
- const png=new Resvg(svg,{font:{loadSystemFonts:true,defaultFontFamily:'Arial'}}).render().asPng();
- await writeFile(root+`site/assets/${name}.png`,png);
+// Render the checked-in vector artwork locally, including all icon layers.
+import { readFile, writeFile } from 'node:fs/promises';
+import { Resvg } from '@resvg/resvg-js';
+
+const assets = new URL('../site/assets/', import.meta.url);
+
+async function render(name, svg, width, height, options) {
+  const image = new Resvg(svg, options).render();
+  if (image.width !== width || image.height !== height) {
+    throw new Error(`${name}.png should be ${width} × ${height} but rendered at ${image.width} × ${image.height}`);
+  }
+  await writeFile(new URL(name + '.png', assets), image.asPng());
 }
-const icon=await readFile(root+'site/assets/favicon.svg','utf8');
-for(const [name,size] of [['favicon-32',32],['apple-touch-icon',180]]){
- const artwork=size===180?`<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><rect width="180" height="180" rx="36" fill="#f0f7ff"/><g transform="translate(27 27) scale(3.15)">${icon.match(/<path[^>]+>/)[0]}</g></svg>`:icon;
- await writeFile(root+`site/assets/${name}.png`,new Resvg(artwork,{fitTo:{mode:'width',value:size}}).render().asPng());
+
+for (const [name, width, height] of [['social-card', 1200, 630], ['github-preview', 1280, 640]]) {
+  const artwork = await readFile(new URL(name + '.svg', assets));
+  await render(name, artwork, width, height, {
+    font: { loadSystemFonts: true, defaultFontFamily: 'Arial', sansSerifFamily: 'DejaVu Sans' }
+  });
+}
+
+const icon = await readFile(new URL('favicon.svg', assets));
+for (const [name, size] of [['favicon-32', 32], ['apple-touch-icon', 180]]) {
+  await render(name, icon, size, size, {
+    fitTo: { mode: 'width', value: size },
+    font: { loadSystemFonts: false },
+    // iOS supplies its own rounded mask. Keep the corners opaque underneath it.
+    ...(size === 180 ? { background: '#0069bf' } : {})
+  });
 }
 console.log('Social cards and app icons rendered locally.');

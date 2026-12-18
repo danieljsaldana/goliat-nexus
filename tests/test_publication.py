@@ -1,3 +1,4 @@
+import hashlib
 import sys
 import tempfile
 import unittest
@@ -6,7 +7,7 @@ from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import publication
-from site_metadata import render_head
+from site_metadata import brand_subpage, project_profile, render_head, update_document
 
 
 class PublicationTests(unittest.TestCase):
@@ -30,10 +31,30 @@ class PublicationTests(unittest.TestCase):
     def test_sharing_urls_keep_the_project_subpath_and_code_repository(self):
         profile={'name':'Nexus','description':'Sample','author':{'name':'Author','url':'https://example.com/'},'social_image':'assets/social-card.png','social_image_alt':'Hub','locale':'es_ES','version':'1.0.0','repository':'https://github.com/example/nexus','website':'https://example.github.io/nexus/'}
         head=render_head(profile,site_url='https://example.com/project/')
-        self.assertIn('https://example.com/project/assets/social-card.png',head)
+        card = Path(__file__).resolve().parents[1] / 'site/assets/social-card.png'
+        digest = hashlib.sha256(card.read_bytes()).hexdigest()[:12]
+        # Open Graph (including secure_url), Twitter and JSON-LD share one image.
+        self.assertEqual(head.count(f'https://example.com/project/assets/social-card.png?v={digest}'), 4)
         self.assertIn('"codeRepository": "https://github.com/example/nexus"',head)
         self.assertIn('name="author" content="Author"',head)
         with self.assertRaises(ValueError):render_head(profile,site_url='https://user:credential@example.com/')
+
+    def test_brand_refresh_replaces_old_versions_without_appending_parameters(self):
+        profile = project_profile()
+        document = ('<!-- project:metadata --><!-- /project:metadata -->'
+                    '<img src="assets/favicon.svg?v=deadbeef"><img src="assets/forge.svg">')
+        rendered = update_document(document, profile)
+        self.assertEqual(rendered, update_document(rendered, profile))
+        self.assertNotIn('deadbeef', rendered)
+        self.assertRegex(rendered, r'src="assets/favicon\.svg\?v=[0-9a-f]{12}"')
+        self.assertRegex(rendered, r'src="assets/forge\.svg\?v=[0-9a-f]{12}"')
+
+    def test_subpage_keeps_its_title_with_a_shared_card_and_relative_icons(self):
+        with patch.dict('os.environ', {'GOLIAT_SITE_URL': 'https://example.com/nexus/'}):
+            page = brand_subpage('<head><title>Dev &amp; Prod</title></head>', project_profile())
+        self.assertIn('property="og:title" content="Dev &amp; Prod"', page)
+        self.assertIn('name="twitter:image" content="https://example.com/nexus/assets/social-card.png?v=', page)
+        self.assertIn('href="../assets/favicon.svg?v=', page)
 
 
 class ArtifactBoundaryTests(unittest.TestCase):
