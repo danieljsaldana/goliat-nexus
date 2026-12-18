@@ -80,9 +80,24 @@ See the official [repository API](https://docs.github.com/en/rest/repos/repos#ge
 
 ## Sharing metadata and brand assets
 
-`content/project.json` defines the public name, author, repository and website URL. The website reads its product version from the root `VERSION` file. Run `python3 scripts/site_metadata.py` after changing metadata. `make site` emits crawlable canonical, Open Graph, Twitter Card and SoftwareSourceCode metadata; no browser JavaScript is needed by crawlers.
+`content/project.json` defines the public name, author, repository, website URL, description and preview alt text. The root `VERSION` file supplies the product version. For metadata-only changes, run `python3 scripts/site_metadata.py` from the repository root.
 
-`assets/social-card.png` is the 1200 × 630 website preview; `assets/github-preview.png` is the 1280 × 640 image for the repository's Social preview settings. Their SVG sources and favicon assets remain versioned. Regenerate PNGs with `npm ci --ignore-scripts` and `npm run brand`; GitHub Social preview is configured separately.
+| Source in `site/assets/` | Generated image | Where it appears |
+| --- | --- | --- |
+| `social-card.svg` | `social-card.png` (1200 × 630) | Open Graph, Twitter Card and website structured data |
+| `github-preview.svg` | `github-preview.png` (1280 × 640) | Upload separately under **Settings → Social preview** in the repository |
+| `favicon.svg` | `favicon-32.png` and `apple-touch-icon.png` (180 × 180) | Browser tabs and iOS Home Screen |
+
+To update the artwork, edit the SVG files and run these commands from the repository root with Node.js 24 and DM Sans or Arial installed.
+
+```sh
+npm ci --ignore-scripts
+npm run brand
+python3 scripts/site_metadata.py --check
+make site site-check
+```
+
+`npm run brand` renders all four PNG files from the complete SVG artwork and updates `site/index.html`. Commit the SVGs, PNGs and HTML together. Deployment uses the checked-in images. Each icon and web preview URL includes the first 12 characters of its file's SHA-256 digest to refresh cached copies. Shared diagrams and guides keep their own titles and use the Nexus preview.
 
 The default deployment URL is set in the public profile. Override it for another host with `GOLIAT_SITE_URL=https://example.com/nexus/ make site`. This changes canonical and image URLs without publishing or changing the code repository link. Publish `dist/`, which includes `.nojekyll` and relative paths supporting a repository subdirectory.
 

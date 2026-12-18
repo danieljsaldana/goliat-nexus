@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check the shipped website, examples, documentation and source links."""
+import hashlib
 import json
 import os
 import struct
@@ -21,6 +22,7 @@ class Document(HTMLParser):
         self.ids = set()
         self.meta = {}
         self.relations = {}
+        self.icons = {}
         self.repositories = []
 
     def handle_starttag(self, tag, attributes):
@@ -29,6 +31,8 @@ class Document(HTMLParser):
             self.meta[attributes.get("property", attributes.get("name"))] = attributes.get("content")
         if tag == "link":
             self.relations[attributes.get("rel")] = attributes.get("href")
+            if attributes.get("rel") in ("icon", "apple-touch-icon"):
+                self.icons[attributes.get("sizes")] = attributes.get("href")
         if tag == "a" and "data-repository" in attributes:
             self.repositories.append(attributes.get("href"))
         if attributes.get("id"):
@@ -38,10 +42,35 @@ class Document(HTMLParser):
                 self.urls.append(attributes[key])
 
 
+def check_branding(directory, project, base, documents):
+    def versioned(path):
+        digest = hashlib.sha256((directory / path).read_bytes()).hexdigest()[:12]
+        return f"{path}?v={digest}"
+
+    image = base + versioned(project["social_image"])
+    icons = {"any": versioned("assets/favicon.svg"), "32x32": versioned("assets/favicon-32.png"),
+             "180x180": versioned("assets/apple-touch-icon.png")}
+    for path in [directory / "index.html", *directory.glob("docs/*.html"), *directory.glob("diagrams/*.html")]:
+        page = documents[path.resolve()]
+        prefix = "" if path.parent == directory else "../"
+        assert page.icons == {size: prefix + url for size, url in icons.items()}, path
+        meta = page.meta
+        assert meta["og:title"] == meta["twitter:title"] and meta["og:title"], path
+        assert meta["og:image"] == meta["og:image:secure_url"] == meta["twitter:image"] == image, path
+        assert meta["og:image:alt"] == meta["twitter:image:alt"] == project["social_image_alt"], path
+        assert meta["og:image:alt"] and meta["twitter:card"] == "summary_large_image", path
+        assert meta["og:image:width"] == "1200" and meta["og:image:height"] == "630", path
+        if not prefix:
+            for url in page.urls:
+                asset = urlsplit(url).path
+                if asset in {"assets/favicon.svg", "assets/inventory.svg", "assets/forge.svg", "assets/harbor.svg"}:
+                    assert url == versioned(asset), url
+
+
 def main():
     documents = {}
     for directory in (DIST, DIST / "site", ROOT / "site"):
-        for page in [directory / "index.html", *(directory / "docs").glob("*.html")]:
+        for page in [directory / "index.html", *directory.glob("docs/*.html"), *directory.glob("diagrams/*.html")]:
             document = Document()
             document.feed(page.read_text())
             documents[page.resolve()] = document
@@ -62,9 +91,7 @@ def main():
         assert page.meta["author"] == project["author"]["name"]
         assert page.relations["author"] == project["author"]["url"]
         assert page.relations["canonical"] == page.meta["og:url"] == base
-        assert page.meta["og:image"] == page.meta["twitter:image"] == base + project["social_image"]
-        assert page.meta["og:image:alt"] and page.meta["twitter:card"] == "summary_large_image"
-        assert page.meta["og:image:width"] == "1200" and page.meta["og:image:height"] == "630"
+        check_branding(directory, project, base, documents)
         assert len(page.repositories) >= 3 and set(page.repositories) == {project["repository"]}
         assert (directory / "index.htm").read_bytes() == (directory / "index.html").read_bytes()
     for name, dimensions in (("social-card", (1200, 630)), ("github-preview", (1280, 640)), ("apple-touch-icon", (180, 180)), ("favicon-32", (32, 32))):

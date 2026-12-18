@@ -7,8 +7,8 @@
     "name": "Daniel J. Saldaña",
     "url": "https://danieljsaldana.dev/"
   },
-  "description": "Plataforma modular para Azure: un hub compartido, Dev y Prod separados y una aplicación con Next.js, Node.js, Cosmos DB y Azure Functions.",
+  "description": "Despliega tu web, tus APIs y tus funciones en Azure con Terraform. Conecta Dev y Prod a un hub compartido y mantén separados sus datos e identidades.",
   "social_image": "assets/social-card.png",
-  "social_image_alt": "Goliat Nexus. Plataforma Azure con un hub compartido y aplicaciones privadas en Dev y Prod.",
+  "social_image_alt": "Goliat Nexus. Terraform para Azure. Un hub de red compartido conecta los entornos independientes de Dev y Prod.",
   "locale": "es_ES"
 }

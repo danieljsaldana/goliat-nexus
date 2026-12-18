@@ -80,9 +80,24 @@ Comportamiento conforme a la [API de repositorios](https://docs.github.com/en/re
 
 ## Metadatos al compartir e imágenes de marca
 
-`content/project.json` define el nombre público, autor, repositorio y URL de la web. La versión del producto se obtiene del archivo raíz `VERSION`. Ejecuta `python3 scripts/site_metadata.py` tras cambiar los metadatos. `make site` genera canonical, Open Graph, Twitter Card y SoftwareSourceCode legibles por crawlers sin JavaScript.
+`content/project.json` define el nombre público, autor, repositorio, URL, descripción y texto alternativo de la portada. El archivo raíz `VERSION` define la versión del producto. Si solo cambias los metadatos, ejecuta `python3 scripts/site_metadata.py` desde la raíz.
 
-`assets/social-card.png` es la portada web de 1200 × 630; `assets/github-preview.png` es la imagen de 1280 × 640 para Social preview del repositorio. Se conservan sus fuentes SVG y los favicons. Regenera los PNG con `npm ci --ignore-scripts` y `npm run brand`; la portada del repositorio se configura por separado en GitHub.
+| Fuente en `site/assets/` | Imagen generada | Dónde aparece |
+| --- | --- | --- |
+| `social-card.svg` | `social-card.png` (1200 × 630) | Open Graph, Twitter Card y datos estructurados de la web |
+| `github-preview.svg` | `github-preview.png` (1280 × 640) | Se sube por separado a **Settings → Social preview** del repositorio |
+| `favicon.svg` | `favicon-32.png` y `apple-touch-icon.png` (180 × 180) | Pestañas del navegador e icono de inicio en iOS |
+
+Para actualizar las imágenes, edita los SVG y ejecuta estos comandos desde la raíz con Node.js 24 y DM Sans o Arial instaladas.
+
+```sh
+npm ci --ignore-scripts
+npm run brand
+python3 scripts/site_metadata.py --check
+make site site-check
+```
+
+`npm run brand` genera los cuatro PNG a partir de los SVG completos y actualiza `site/index.html`. Guarda los SVG, los PNG y el HTML en el mismo cambio. La publicación usa las imágenes guardadas. Cada URL de icono y de portada web incluye los primeros 12 caracteres del SHA-256 del archivo para renovar su caché. Los diagramas y las guías conservan sus títulos al compartirlos y usan la misma portada de Nexus.
 
 La URL de publicación predeterminada está en el perfil público. Para otro hosting, usa `GOLIAT_SITE_URL=https://ejemplo.com/nexus/ make site`: cambia canonical e imágenes sin publicar ni modificar el enlace al código. Publica `dist/`, que incluye `.nojekyll` y rutas relativas compatibles con el subdirectorio del repositorio.
 

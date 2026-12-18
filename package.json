@@ -12,7 +12,7 @@
     "url": "https://github.com/danieljsaldana/goliat-nexus.git"
   },
   "scripts": {
-    "brand": "node scripts/render_brand_assets.mjs",
+    "brand": "node scripts/render_brand_assets.mjs && python3 scripts/site_metadata.py",
     "icons": "node scripts/build_icons.mjs"
   },
   "devDependencies": {
