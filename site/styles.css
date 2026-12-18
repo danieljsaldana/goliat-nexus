@@ -640,16 +640,29 @@ footer p,footer a{font-size:11px;color:var(--muted)}
 
 .sponsor-link{display:flex;align-items:center;gap:8px;width:fit-content;margin-top:18px;font-size:12px;color:#315a76;line-height:1.6}.sponsor-link svg{flex-shrink:0;color:#aa3f75}.sponsor-link:hover{color:#005493;text-decoration:underline;text-underline-offset:4px}
 
-/* A compact companion tool mention, distinct from deployment instructions. */
-.related-tool{padding-block:48px}
-.related-card{display:flex;align-items:center;gap:24px;padding:30px 32px;border:1px solid #d5e3ed;border-radius:16px;background:linear-gradient(110deg,#f4f9fe,#fff 65%)}
-.related-symbol{display:grid;place-items:center;flex:0 0 62px;height:62px;border:1px solid #c8dff0;border-radius:14px;background:#eaf4fc}
-.related-copy{flex:1;min-width:0}.related-copy .eyebrow{margin:0 0 8px;font-size:9px;letter-spacing:1.4px}.related-copy h2{font-size:24px;letter-spacing:-.6px;margin:0 0 10px}.related-copy>p:not(.eyebrow){font-size:13px;line-height:1.8;color:#526b7d;max-width:650px;margin:0}
-.related-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.related-tags span{font-size:10px;font-weight:500;color:#365f7c;border:1px solid #d1e2ee;border-radius:5px;padding:3px 7px;background:#fff}
-.related-link{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;min-height:42px;padding:10px 14px;border:1px solid #bad1e2;border-radius:8px;color:#005f9f;background:#fff;font-size:12px;font-weight:600;white-space:nowrap}.related-link:hover{background:#edf6fd;border-color:#7caacb}.related-link svg{display:block;flex-shrink:0}
-@media(max-width:1100px) and (min-width:761px){.topology .map-head{padding:19px 16px;gap:12px}.map-heading{gap:9px}.map-heading h2{font-size:17px}.map-symbol{width:32px;height:32px}.map-kicker{font-size:7px;letter-spacing:.8px}.topology .map-head code{font-size:8px;padding:4px 5px}.related-card{gap:20px}.related-symbol{display:none}}
-@media(max-width:760px){.related-tool{padding-block:30px}.related-card{flex-wrap:wrap;padding:24px;gap:18px}.related-symbol{flex-basis:48px;height:48px;border-radius:11px}.related-symbol img{width:28px;height:28px}.related-copy{flex-basis:calc(100% - 68px)}.related-copy h2{font-size:21px}.related-copy>p:not(.eyebrow){font-size:13px}.related-link{margin-left:66px}.topology-insight p{font-size:12px}}
-@media(max-width:430px){.topology .map-head{padding:18px 15px;gap:12px 10px}.map-heading{gap:9px}.map-symbol{width:30px;height:30px;border-radius:8px}.map-symbol svg{width:18px;height:18px}.map-heading h2{font-size:17px;letter-spacing:-.3px}.map-kicker{font-size:7px;letter-spacing:.7px}.topology .map-head code{font-size:8px;padding:4px 5px}.map-instruction{font-size:11px}.topology-controls button{font-size:11px;gap:5px}.topology .hub p{font-size:10px}.spoke-layer strong{font-size:11px}.spoke-layer small{font-size:10px!important}.spoke-private{font-size:8px}.topology-footer{font-size:9px}.related-card{padding:22px}.related-symbol{display:none}.related-copy{flex-basis:100%}.related-link{margin:0;width:100%}}
+/* Related projects */
+.related-tool{padding-block:clamp(40px,5vw,72px)}
+.related-tool .eyebrow{margin-bottom:12px}
+.related-tool h2{font-size:clamp(28px,3vw,38px);letter-spacing:-.04em;margin-bottom:28px}
+.related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.related-card{display:grid;grid-template-columns:1fr auto;align-content:start;align-items:center;gap:18px;padding:clamp(20px,2.1vw,30px);border:1px solid #d5e3ed;border-radius:16px;background:linear-gradient(120deg,#f4f9fe,#fff 75%);transition:border-color .18s,box-shadow .18s}
+.related-card>div{grid-area:2/1/3/3}
+.related-card h3{margin:0 0 8px;font-size:19px;letter-spacing:-.45px}
+.related-card p{margin:0;font-size:14px;line-height:1.6;color:#526b7d}
+.related-card>.icon{color:#386887;justify-self:end}
+.related-card:is(:hover,:focus-visible){border-color:#82b5df;box-shadow:0 6px 20px #103d6710}
+.related-card:is(:hover,:focus-visible) :is(h3,.icon){color:#005a9e}
+@media(max-width:800px){
+ .related-grid{grid-template-columns:1fr;gap:12px}
+ .related-card{grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:18px;align-items:start}
+ .related-card>div{grid-area:auto}
+ .related-card>img{width:32px;height:32px}
+ .related-card h3{font-size:17px}
+ .related-card>.icon{margin-top:2px}
+}
+@media(max-width:1100px) and (min-width:761px){.topology .map-head{padding:19px 16px;gap:12px}.map-heading{gap:9px}.map-heading h2{font-size:17px}.map-symbol{width:32px;height:32px}.map-kicker{font-size:7px;letter-spacing:.8px}.topology .map-head code{font-size:8px;padding:4px 5px}}
+@media(max-width:760px){.topology-insight p{font-size:12px}}
+@media(max-width:430px){.topology .map-head{padding:18px 15px;gap:12px 10px}.map-heading{gap:9px}.map-symbol{width:30px;height:30px;border-radius:8px}.map-symbol svg{width:18px;height:18px}.map-heading h2{font-size:17px;letter-spacing:-.3px}.map-kicker{font-size:7px;letter-spacing:.7px}.topology .map-head code{font-size:8px;padding:4px 5px}.map-instruction{font-size:11px}.topology-controls button{font-size:11px;gap:5px}.topology .hub p{font-size:10px}.spoke-layer strong{font-size:11px}.spoke-layer small{font-size:10px!important}.spoke-private{font-size:8px}.topology-footer{font-size:9px}}
 
 /* Lucide UI icons; Azure and GitHub retain their brand assets. */
 .icon{display:inline-block;vertical-align:middle;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
