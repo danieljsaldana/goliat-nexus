@@ -11,11 +11,18 @@ Las pipelines validan el código, las dependencias y la web. Los comandos de rev
 | `.github/workflows/validate.yml` | PR, push a main, manual y reutilizable | Gitleaks, actionlint/ShellCheck, tests Python/Node, build Next.js, auditorías npm, Terraform con proveedores simulados, inventario, wiki, imágenes y web. |
 | `.github/workflows/security.yml` | PR, main, semanal y manual | CodeQL para Actions, Python y JavaScript/TypeScript; revisión de nuevas dependencias en PR. |
 | `.github/dependabot.yml` | Semanal | Propuestas de actualización para Actions, cinco paquetes npm y proveedores Terraform. |
+| `.github/workflows/dependabot-merge.yml` | Al finalizar CI o Security analysis | Comprueba la versión y fusiona únicamente la revisión probada de Dependabot. |
 | `.github/workflows/release.yml` | Manual, solo main | Repite CI y prepara una release **en borrador**, con hashes de las fuentes y procedencia del commit, sin ZIP. |
 | `.github/workflows/pages.yml` | Manual, solo main | Genera, audita y publica `dist/` en GitHub Pages. |
 | `.github/workflows/stars.yml` | Diario y manual, solo main | Actualiza `stars.json` en la rama de datos `github-stats`, sin compilar la web ni desplegar Pages. |
 
-Las acciones están fijadas a SHA completos verificados en sus repositorios oficiales. Dependabot mantiene propuestas de actualización; revísalas antes de fusionar. Los binarios Gitleaks/actionlint tienen versiones y SHA-256 fijados en `scripts/security-tools.json`. No se descarga ni ejecuta una versión `latest` durante las comprobaciones.
+Las acciones están fijadas a SHA completos verificados en sus repositorios oficiales. Los binarios Gitleaks/actionlint tienen versiones y SHA-256 fijados en `scripts/security-tools.json`. No se descarga ni ejecuta una versión `latest` durante las comprobaciones.
+
+## Dependabot
+
+El trabajo de lectura `classify` comprueba la firma y los metadatos del commit de Dependabot. Si falta `update-type`, compara los `package-lock.json` de npm v3 o los `bun.lock` de texto de la rama principal y del commit probado. Solo admite cambios en esos archivos que demuestren un aumento de parche o versión menor para cada dependencia indicada. Los saltos de versión mayor, los grupos ambiguos y las versiones preliminares sin clasificar requieren revisión manual. El resumen de Actions explica la decisión.
+
+El trabajo `merge` requiere una PR con un solo commit, CI y Security analysis correctos para el mismo SHA y una PR lista para fusionar en `main`. Tiene permisos de escritura para fusionar esa revisión, limpiar su rama y volver a ejecutar las comprobaciones en `main`. Ningún trabajo ejecuta código de la PR. Para bloquear una propuesta usa `hold`, `do-not-merge` o `no-automerge`. Para pausar todas las fusiones usa `DEPENDABOT_AUTO_MERGE=false`.
 
 ## Permisos y ejecución
 
