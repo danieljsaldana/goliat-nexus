@@ -1,0 +1,24 @@
+name: Check Dependabot versions
+description: Verify signed update metadata and resolve unclassified npm or Bun updates from immutable lockfiles.
+inputs:
+  scan-open:
+    description: Check all open Dependabot PRs against main instead of the triggering workflow run.
+    default: 'false'
+outputs:
+  eligible:
+    description: Whether the triggering revision is a verified patch or minor update.
+    value: ${{ steps.check.outputs.eligible }}
+  eligible-shas:
+    description: JSON list of eligible commit IDs for scheduled reviews.
+    value: ${{ steps.check.outputs.eligible-shas }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        SCAN_OPEN: ${{ inputs.scan-open }}
+        HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      run: python3 -I "$GITHUB_ACTION_PATH/policy.py"
