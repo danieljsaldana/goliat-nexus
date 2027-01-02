@@ -62,7 +62,7 @@ La identidad de alojamiento Sites está en `.openai/hosting.json`, en la raíz. 
 
 ## Referencia y licencia
 
-Referencia visual: `goliat-cloud-inventory` en el commit `c456aa3d33169261e257506ff997dc42b49b4180`. Se reutilizan el símbolo Azure, el logotipo de GitHub, las fuentes locales y el runtime Archify 3.0.1 con sus avisos. Los iconos de interfaz usan Lucide 1.66.0 y conservan sus licencias ISC/MIT en `assets/Lucide-LICENSE.txt`. Consulta [NOTICE.md](NOTICE.md), `REFERENCE-LICENSE` y `vendor/archify/THIRD_PARTY_NOTICES.md`.
+Referencia visual: `goliat-cloud-inventory` en el commit `c456aa3d33169261e257506ff997dc42b49b4180`. Se reutilizan el símbolo Azure, el logotipo de GitHub, las fuentes locales y el runtime Archify 3.0.1 con sus avisos. Los iconos de interfaz usan la versión de Lucide fijada en `../package.json` y conservan sus licencias ISC/MIT en `assets/Lucide-LICENSE.txt`. Consulta [NOTICE.md](NOTICE.md), `REFERENCE-LICENSE` y `vendor/archify/THIRD_PARTY_NOTICES.md`.
 
 ## Enlace a GitHub y estrellas
 
